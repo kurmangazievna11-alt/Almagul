@@ -6,27 +6,31 @@ import matin as T
 SR, FPS = 48000, 30
 plan = json.load(open(sys.argv[1])); wd = ".matin/" + plan["name"]; os.makedirs(wd, exist_ok=True)
 rng = np.random.default_rng(4)
-def load(p, af="anull"):
-    r = subprocess.run(["ffmpeg","-v","error","-i",p,"-af",af,"-ac","1","-ar",str(SR),"-f","f32le","-"],capture_output=True,check=True)
+def load(p, af="anull", cut=None):
+    r = subprocess.run(["ffmpeg","-v","error"]+(["-ss",str(cut[0]),"-t",str(cut[1]-cut[0])] if cut else [])+["-i",p,"-af",af,"-ac","1","-ar",str(SR),"-f","f32le","-"],capture_output=True,check=True)
     x = np.frombuffer(r.stdout, np.float32).copy()
-    k = np.where(np.abs(x) > .012)[0]
+    k = np.where(np.abs(x) > .02*np.abs(x).max())[0]
     return x[max(0,k[0]-1500):k[-1]+4000]
-FX = {"none":"anull", "phone":"highpass=f=420,lowpass=f=2900,acrusher=bits=9:mix=0.25,volume=1.5",
+FX = {"none":"anull", "phone":"highpass=f=280,lowpass=f=3800,volume=1.5",
       "door":"lowpass=f=1500,aecho=0.8:0.6:60:0.3,volume=1.3",
-      "ghost":"asetrate=22050*0.86,aresample=48000,aecho=0.8:0.7:90|170:0.4|0.25"}
+      "ghost":"aresample=22050,asetrate=22050*0.96,aresample=48000,aecho=0.9:0.8:110|210:0.10|0.05"}
 t0, shots, lines, voice = 0.0, [], [], []
 for si, sh in enumerate(plan["shots"]):
     end = sh.get("min", 2)
     cur = 0.0
     for li, ln in enumerate(sh.get("lines", [])):
         c = plan["cast"][ln["who"]]; p = "%s/l%d_%d.wav" % (wd, si, li)
-        T.tts_piper(ln.get("speak", ln["text"]), p, c["speaker"], c["speed"])
-        x = load(p, FX[ln.get("fx","none")]); x *= .13 / max(1e-3, np.sqrt((x[np.abs(x)>.02]**2).mean())) * c.get("vol",1)
+        if "file" in ln: x = load("Мәтін/multfilm/"+ln["file"], FX[ln.get("fx","none")], ln["cut"])
+        else:
+            T.tts_piper(ln.get("speak", ln["text"]), p, c["speaker"], c["speed"]); x = load(p, FX[ln.get("fx","none")])
+        x *= .13 / max(1e-3, np.sqrt((x[np.abs(x)>.02]**2).mean())) * c.get("vol",1)
         s = max(cur, ln.get("at", 0)); d = len(x)/SR
         env = [round(float(min(1, np.sqrt((x[int(i*SR/FPS):int((i+1)*SR/FPS)]**2).mean())/.16)),2) for i in range(int(d*FPS))]
         words = ln["text"].split(); tot = sum(len(w)+1.5 for w in words); a = 0; chunks=[]; cc=None
+        en = np.array([np.sqrt((x[i:i+480]**2).mean()) for i in range(0,len(x),480)]); vc = np.cumsum(en>.02); vc = vc/max(1,vc[-1])
+        at_ = lambda q: float(np.searchsorted(vc,min(q,1))*.01)  # үзілістерді ескереді
         for k,w in enumerate(words):
-            ws = t0+s+d*a/tot; a += len(w)+1.5; we = t0+s+d*a/tot
+            ws = t0+s+at_(a/tot+1e-3); a += len(w)+1.5; we = t0+s+at_(a/tot)
             if cc is None: cc={"s":ws,"w":[]}
             cc["w"].append({"t":w,"s":round(ws,3)}); cc["e"]=round(we,3)
             if len(cc["w"])>=4 or sum(len(z["t"]) for z in cc["w"])>17 or w[-1] in ".?!…": chunks.append(cc); cc=None
