@@ -168,11 +168,11 @@ qagu(u,t,d){const kn=TL.cues.filter(c=>c.type=='knock').map(c=>t-c.t).filter(x=>
 daliz(u,t,d){const w=cl((u-.2)/4.1),x=lp(90,930,w);cam(lp(470,820,ez(w)),930,1.22,()=>{hall(t);door(1290,RF,380,800,{shake:0,feet:Math.sin(t*2)});
  const r=sg(u,4.6,5.5);girl(x,RF+40,1,1,{t,walk:w<1?w*6:0,amp:w<1?.85:1-sg(u,4.3,4.6),sway:w<1?.08:0,wide:.7,sad:1,a1:u>4.5?[lp(.1,1.15,r),lp(.3,.1,r)]:undefined,phone:0,mouth:env(t,'asel'),a2:[.35,1.5],lean:.03+Math.sin(t*30)*.004})});
  const e=env(t,'ana');if(e>0)glow(1010,900,420,`rgba(255,40,40,${.35*e})`)},
-habar(u,t,d){cam(540,960,1+u*.012,()=>{blurBg('hall',-350,0,12,t);g.fillStyle='rgba(5,4,16,.55)';g.fillRect(-200,-200,1500,2400);
+habar(u,t,d,m={time:'03:09',L:'М',c:'#c25a7a',who:'Мама',a:'Қызым, мен ауылға',b:'аман жеттім',bg:'hall'}){cam(540,960,1+u*.012,()=>{blurBg(m.bg,-350,0,12,t);if(m.dark){g.fillStyle='rgba(0,0,4,.7)';g.fillRect(-200,-200,1500,2400)}g.fillStyle='rgba(5,4,16,.55)';g.fillRect(-200,-200,1500,2400);
  const j=Math.sin(t*31)*2.2,s=sg(u,.35,.8);g.save();g.translate(540+j,735+Math.sin(t*1.3)*6);g.rotate(-.04+Math.sin(t*27)*.002);
  path('M170,430 C260,300 300,120 262,20 L330,60 C400,240 380,470 330,640 L420,1300 L-40,1300 L-60,560Z',SKIN);path('M-120,760 L450,700 L560,1400 L-200,1400Z',PJ);
- rr(-275,-480,550,1040,64,'#06060c');rr(-252,-456,504,992,46,lg(0,-456,0,536,[0,'#16224f'],[1,'#401a3c']));rr(-70,-438,140,30,15,'#000');txt('03:09',0,-300,128,'#fff',700);txt('бейсенбі',0,-205,36,'rgba(255,255,255,.75)',600);
- g.save();g.globalAlpha=s;g.translate(0,(1-s)*-70);rr(-228,-110,456,300,34,'rgba(245,246,255,.95)');el(-170,-48,36,36,'#c25a7a');txt('М',-170,-46,40,'#fff');txt('Мама',-118,-62,40,'#15121f',800,'left');txt('қазір',-118,-24,26,'#777',600,'left');txt('Қызым, мен ауылға',-202,50,37,'#15121f',700,'left');txt('аман жеттім',-200,112,46,'#d3202b',900,'left');g.restore();
+ rr(-275,-480,550,1040,64,'#06060c');rr(-252,-456,504,992,46,lg(0,-456,0,536,[0,'#16224f'],[1,'#401a3c']));rr(-70,-438,140,30,15,'#000');txt(m.time,0,-300,128,'#fff',700);txt('бейсенбі',0,-205,36,'rgba(255,255,255,.75)',600);
+ g.save();g.globalAlpha=s;g.translate(0,(1-s)*-70);rr(-228,-110,456,300,34,'rgba(245,246,255,.95)');el(-170,-48,36,36,m.c);txt(m.L,-170,-46,40,'#fff');txt(m.who,-118,-62,40,'#15121f',800,'left');txt('қазір',-118,-24,26,'#777',600,'left');txt(m.a,-202,50,37,'#15121f',700,'left');txt(m.b,-200,112,46,'#d3202b',900,'left');g.restore();
  [-60,60,180,300].forEach((y,i)=>{line([[-330,y+50],[-256,y+20]],58,SKIN);line([[-250,y+6],[-240,y+22]],16,'#e9bda5')});line([[330,300],[236,150]],72,SKIN);g.restore();glow(540,800,720,'rgba(90,130,230,.20)')})},
 qorqu(u,t,d){const k=sg(u,.7,1.1);cam(540,900,1.1+.45*ez(u/d),()=>{blurBg('hall',-350,0,10,t);g.fillStyle='rgba(5,4,16,.5)';g.fillRect(-200,-200,1500,2400);
  bust(540,850,1.45,{t,wide:k,fear:1,lookY:lp(13,0,k),look:0,gape:k>.5,blink:u<.7?.75:1,dx:Math.sin(t*42)*3*k,tear:cl((u-1.6)/1.3),tilt:0});glow(540,1350,620,`rgba(90,140,255,${.4-.2*k})`)});
@@ -191,7 +191,7 @@ son(u,t,d){g.fillStyle='#030207';g.fillRect(0,0,W,H);glow(540,820,800,`rgba(150,
  const a=sg(u,.5,1);g.globalAlpha=a;g.shadowColor='#f22';g.shadowBlur=45;txt('ЖАЛҒАСЫ',540,820,150,'#fff',900);txt('БАР…',540,970,150,'#ff4040',900);g.shadowBlur=0;const p=1+.03*Math.sin(t*6);g.save();g.translate(540,1170);g.scale(p,p);rr(-230,-60,460,120,60,'#ff4040');txt('Жазылыңыз',0,2,58,'#fff',900);g.restore();g.globalAlpha=1}
 };
 function subs(t){for(const l of TL.lines){if(!l.sub)continue;for(let i=0;i<l.chunks.length;i++){const c=l.chunks[i],n=l.chunks[i+1];if(t<c.s-.03||t>=(n?n.s-.03:l.e+.25))continue;
- const col={narr:'#ffffff',asel:'#ffd9a0',ana:'#ff6a62'}[l.who];let px=62;g.font=`800 ${px}px M`;const ws=c.w,sp=g.measureText(' ').width;let rows=[[]],w=0;for(const q of ws){const m=g.measureText(q.t).width;if(w&&w+sp+m>740){rows.push([]);w=0}rows[rows.length-1].push([q,m]);w+=(w?sp:0)+m}
+ const col={narr:'#ffffff',asel:'#ffd9a0',ana:'#ff6a62',mama:'#a9d4ff',tel:'#ffd9a0'}[l.who];let px=62;g.font=`800 ${px}px M`;const ws=c.w,sp=g.measureText(' ').width;let rows=[[]],w=0;for(const q of ws){const m=g.measureText(q.t).width;if(w&&w+sp+m>740){rows.push([]);w=0}rows[rows.length-1].push([q,m]);w+=(w?sp:0)+m}
  rows.forEach((r,ri)=>{let x=540-(r.reduce((a,b)=>a+b[1],0)+sp*(r.length-1))/2;const y=1400+(ri-(rows.length-1)/2)*76;for(const[q,m]of r){g.globalAlpha=t>=q.s-.05?1:.5;g.textAlign='left';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=14;g.strokeStyle='rgba(0,0,0,.85)';g.font=`800 ${px}px M`;g.strokeText(q.t,x,y);g.fillStyle=col;g.fillText(q.t,x,y);x+=m+sp}});g.globalAlpha=1;return}}}
 let grain;function draw(t){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.filter='none';g.fillStyle='#000';g.fillRect(0,0,W,H);
  const s=TL.shots.find(s=>t<s.e)||TL.shots[TL.shots.length-1],u=t-s.s,d=s.e-s.s;g.save();SH[s.id](u,t,d);g.restore();
@@ -201,3 +201,4 @@ let grain;function draw(t){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.filter=
 window.init=async tl=>{TL=tl;await Promise.all([600,700,800,900].map(w=>document.fonts.load(w+' 40px M','Қңә')))};
 window.shot=(t,q=.93)=>{draw(t);return cv.toDataURL('image/jpeg',q).slice(23)};
 </script>
+<script src="bolim2.js"></script>

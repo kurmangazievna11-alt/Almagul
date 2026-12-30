@@ -62,7 +62,11 @@ def creak():
     return s*np.sin(np.pi*x/2.6)*(.6+.4*np.sin(2*np.pi*7*x))*.16
 def boom(): x=X(2.2); return np.sin(2*np.pi*(38*x+14*(1-np.exp(-x*8))))*np.exp(-x*2)*.75
 def click(): x=X(.08); return .25*smooth(len(x),5)*np.exp(-x*80)
-S={k:globals()[k] for k in "ring knock step heart breath ding creak boom click".split()}
+def slam():
+    x=X(.6); return (np.sin(2*np.pi*70*x)*np.exp(-x*12)+.35*smooth(len(x),14)*np.exp(-x*28))*.75
+def buzz():
+    x=X(.7); return np.sign(np.sin(2*np.pi*150*x))*(np.sin(2*np.pi*2.8*x)>0)*.05
+S={k:globals()[k] for k in "slam buzz ring knock step heart breath ding creak boom click".split()}
 cues=[]
 for sh,o in zip(plan["shots"],shots):
     for c in sh.get("sfx",[]):

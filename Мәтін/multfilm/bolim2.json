@@ -1,0 +1,13 @@
+{"name":"tungi-mult-2",
+ "cast":{"narr":{"speaker":1,"speed":1.0},"asel":{"speaker":4,"speed":1.05},"mama":{"speaker":2,"speed":1.0},"ana":{"speaker":5,"speed":0.9,"vol":1.25}},
+ "shots":[
+ {"id":"qash","min":4.2,"sfx":[{"type":"boom","at":[0.0],"vol":0.7},{"type":"step","at":[1.25,1.47,1.69,1.91,2.13,2.35,2.57,2.79],"vol":1.3}],"lines":[{"who":"narr","text":"Есік өзі ашылды. Әсел қаша жөнелді.","at":0.7}]},
+ {"id":"bolme","min":5.2,"sfx":[{"type":"slam","at":[0.25]},{"type":"click","at":[0.95,1.1],"vol":1.5},{"type":"step","at":[1.75,2.0,2.25,2.5]},{"type":"click","at":[4.2]},{"type":"breath","at":[3.2]}],"lines":[{"who":"narr","text":"Есікті құлыптап, шкафқа тығылды.","at":1.3}]},
+ {"id":"shkafta","min":7,"tail":1.0,"sfx":[{"type":"breath","at":[0.0]},{"type":"heart","at":[0.3,1.3]}],"lines":[{"who":"asel","text":"Мама, үйде біреу жүр!","at":0.8,"gap":0.6},{"who":"mama","text":"Қызым, есікті ашқан жоқсың ба?","fx":"phone"}]},
+ {"id":"izdeu","min":5.8,"sfx":[{"type":"step","at":[0.4,1.35,2.3,3.25,4.2,5.15],"vol":1.8}],"lines":[{"who":"ana","text":"Әсел… Мен сені естіп тұрмын.","fx":"ghost","at":1.5}]},
+ {"id":"tutqa","min":4.6,"sfx":[{"type":"click","at":[0.55,0.85,1.2,1.5,1.9,2.2],"vol":1.6},{"type":"step","at":[3.1,3.7]}]},
+ {"id":"saqylau","min":5,"sfx":[{"type":"breath","at":[0.3,2.6]}],"lines":[{"who":"narr","text":"Бәрі тына қалды. Бөлмеде ешкім жоқ еді.","at":0.8}]},
+ {"id":"habar2","min":4.2,"sfx":[{"type":"buzz","at":[0.3]}],"lines":[{"who":"narr","text":"Белгісіз нөмірден хабарлама келді. Артыңа қарама.","at":0.8}]},
+ {"id":"artynda","min":5,"sfx":[{"type":"heart","at":[0.2,1.0,1.7,2.3,2.8,3.2,3.6]},{"type":"boom","at":[1.6],"vol":0.7},{"type":"boom","at":[4.6]}]},
+ {"id":"son","min":4.2,"lines":[{"who":"narr","text":"Жалғасын көру үшін жазылыңыз.","at":0.8}]}
+ ]}
