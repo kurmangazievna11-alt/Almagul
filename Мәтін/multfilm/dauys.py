@@ -29,6 +29,9 @@ for si, sh in enumerate(plan["shots"]):
         words = ln["text"].split(); tot = sum(len(w)+1.5 for w in words); a = 0; chunks=[]; cc=None
         en = np.array([np.sqrt((x[i:i+480]**2).mean()) for i in range(0,len(x),480)]); vc = np.cumsum(en>.02); vc = vc/max(1,vc[-1])
         at_ = lambda q: float(np.searchsorted(vc,min(q,1))*.01)  # үзілістерді ескереді
+        if ln.get("marks"):  # [сөз нөмірі, секунд] — дәл басталу уақыты
+            pre=[sum(len(w)+1.5 for w in words[:i])/tot for i in range(len(words))]; mk=[[0,0]]+ln["marks"]
+            at_ = lambda q, X=[pre[i] for i,_ in mk]+[1.0], Y=[y for _,y in mk]+[d-.1]: float(np.interp(q,X,Y))
         for k,w in enumerate(words):
             ws = t0+s+at_(a/tot+1e-3); a += len(w)+1.5; we = t0+s+at_(a/tot)
             if cc is None: cc={"s":ws,"w":[]}
