@@ -1,0 +1,13 @@
+{"name":"tungi-mult-4","duck":0.45,"fade":1.5,
+ "cast":{"narr":{"speaker":1,"speed":0.95},"asel":{"speaker":4,"speed":1.0},"apa":{"speaker":3,"speed":0.9},"mama":{"speaker":2,"speed":0.9}},
+ "shots":[
+ {"id":"k_apa","min":4.8,"tail":1.0,"sfx":[{"type":"heart","at":[0.2,1.0]},{"type":"sting","after":[0.1],"vol":0.6}],"lines":[{"who":"apa","text":"Балам… Анаң бір жыл бұрын қайтыс болған ғой.","at":1.3}]},
+ {"id":"k_asel","min":3.4,"tail":0.7,"lines":[{"who":"asel","text":"Жоқ… Ол маған бүгін жазды!","at":0.6}]},
+ {"id":"bos","min":3.8,"sfx":[{"type":"click","at":[0.3]},{"type":"swell","at":[0.2]}],"lines":[{"who":"narr","text":"Телефонда ештеңе жоқ еді.","at":1.0}]},
+ {"id":"shyndyq","min":6.3,"sfx":[{"type":"whoosh","at":[0.0,2.1,4.2]},{"type":"boom","at":[0.0,2.1,4.2],"vol":0.6}],"lines":[{"who":"narr","text":"Есік қаққан ешкім болмаған.","at":0.9},{"who":"narr","text":"Ол бәрін өзі елестеткен.","at":3.4}]},
+ {"id":"kushaq","min":5,"sfx":[{"type":"sad","at":[0.0]},{"type":"whisper","at":[2.0],"vol":0.4}]},
+ {"id":"anasy","min":6,"tail":0.7,"sfx":[{"type":"whoosh","at":[0.5]},{"type":"light","at":[1.2]}],"lines":[{"who":"mama","text":"Қорықпа, қызым. Мен қоштасуға келдім.","at":2.4}]},
+ {"id":"qosh","min":6,"tail":3.0,"sfx":[{"type":"light","after":[0.3]}],"lines":[{"who":"asel","text":"Мама, кетпеші.","at":0.6,"gap":0.7},{"who":"mama","text":"Мені жібер, жаным."}]},
+ {"id":"tan","min":7.4,"sfx":[{"type":"click","at":[1.5],"vol":1.5}],"lines":[{"who":"narr","text":"Сол түннен кейін телефон қайта шырылдаған жоқ.","at":3.0}]},
+ {"id":"soni","min":5}
+ ]}

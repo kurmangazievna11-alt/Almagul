@@ -102,7 +102,20 @@ def sting():  # «Анам дейсің бе, Әсел?» біткен сәт: �
     x=X(3.4); o=np.zeros(len(x)); k=int(.55*SR); u=np.arange(k)/k; o[:k]=(lpf(rng.standard_normal(k),12)*2.2+np.sin(2*np.pi*220*u*.55))*u**3*.3
     q=x[:-k]; b=sum(a*np.sin(2*np.pi*f*q)*np.exp(-q*d) for f,a,d in ((65.4,1.,1.1),(138.6,.7,1.3),(196,.45,1.6),(277.2,.4,1.9),(415.3,.3,2.4),(739.9,.2,3.2)))
     o[k:]+=b*np.clip(q/.004,0,1)*.42; return o*np.clip((3.4-x)/.5,0,1)
-S={k:globals()[k] for k in "chase whisper screech musicbox swell sting car pant horn cup slam buzz ring knock step heart breath ding creak boom click".split()}
+def sad():  # мұңды баяу әуен (пернелі аспап сияқты)
+    D=44; o=np.zeros(int(D*SR)); m=lambda n:440*2**((n-69)/12)
+    def note(t,n,v,L=3.2):
+        q=np.arange(int(L*SR))/SR; f=m(n); y=(np.sin(2*np.pi*f*q)+.4*np.sin(4*np.pi*f*q)*np.exp(-q*2)+.15*np.sin(6*np.pi*f*q)*np.exp(-q*4))*np.exp(-q*1.25)*np.clip(q/.008,0,1)*np.clip((L-q)/.3,0,1); a=int(t*SR); b=min(len(o),a+len(y)); o[a:b]+=y[:b-a]*v
+    ch=[(45,57,60,64),(41,53,57,60),(48,55,60,64),(43,55,59,62)]; mel=[76,74,72,71,72,69,67,71]
+    for b in range(11):
+        c=ch[b%4]; t=b*4.0; note(t,c[0],.10,4.5)
+        for k,i in enumerate((1,2,3,2,1,2,3,2)): note(t+k*.5,c[i],.035,2.2)
+        note(t+.5,mel[(b*2)%8],.07); note(t+2.5,mel[(b*2+1)%8],.06)
+    d=int(.31*SR); o[d:]+=.3*o[:-d]; return o*np.clip(np.arange(len(o))/SR/1.5,0,1)
+def light():  # жарыққа айналу
+    x=X(3.2); return sum(np.sin(2*np.pi*f*x+i)*np.clip((x-i*.18)/.25,0,1)*np.exp(-np.maximum(x-i*.18,0)*1.4) for i,f in enumerate((1046.5,1318.5,1568,2093,2637)))*.022
+def whoosh(): x=X(1.1); return lpf(rng.standard_normal(len(x)),30)*np.sin(np.pi*x/1.1)**2*.9
+S={k:globals()[k] for k in "sad light whoosh chase whisper screech musicbox swell sting car pant horn cup slam buzz ring knock step heart breath ding creak boom click".split()}
 cues=[]
 for sh,o in zip(plan["shots"],shots):
     for c in sh.get("sfx",[]):
@@ -115,6 +128,7 @@ if plan.get("duck"):  # сөз айтылғанда эффектілер бәс�
     for l in lines: gd[max(0,int((l["s"]-.1)*SR)):int((l["e"]+.05)*SR)]=plan["duck"]
     c=np.cumsum(np.r_[np.full(4800,gd[0]),gd,np.full(4801,gd[-1])]); f*=((c[9600:]-c[:-9600])/9600)[:N].astype(np.float32)
 mix=v+f+wind; mix=np.tanh(mix*1.25)*.92
+if plan.get('fade'): mix*=np.clip((dur-np.arange(N)/SR)/plan['fade'],0,1)
 with wave.open(wd+"/mix.wav","wb") as w: w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((mix*32767).astype(np.int16).tobytes())
 json.dump({"dur":round(dur,3),"shots":shots,"lines":lines,"cues":cues},open(wd+"/tl.json","w"),ensure_ascii=False)
 for o in shots: print("%-10s %6.2f – %6.2f"%(o["id"],o["s"],o["e"]), [(l["who"],round(l["s"]-o["s"],2),round(l["e"]-o["s"],2)) for l in lines if shots[l["shot"]] is o])
