@@ -77,13 +77,43 @@ def horn():
     x=X(.5); return (np.sin(2*np.pi*415*x)+np.sin(2*np.pi*523*x))*np.clip(x/.03,0,1)*np.clip((.5-x)/.08,0,1)*.05
 def cup():
     x=X(.4); return (np.sin(2*np.pi*2300*x)+.6*np.sin(2*np.pi*3710*x))*np.exp(-x*22)*.12
-S={k:globals()[k] for k in "car pant horn cup slam buzz ring knock step heart breath ding creak boom click".split()}
+def lpf(x,k): return np.convolve(x,np.hanning(k)/np.hanning(k).sum(),"same")
+def chase():  # қашу: үдей түсетін соққы + жүйкеге тиетін ішекті дыбыс
+    D=10.6; x=X(D); o=np.zeros(len(x)); t=0; i=0
+    while t<D-.4:
+        q=np.arange(int(.32*SR))/SR; h=np.sin(2*np.pi*(46*q+3*(1-np.exp(-q*30))))*np.exp(-q*13); a=int(t*SR); o[a:a+len(h)]+=h*(.6 if i%2==0 else .36); t+=lp_(.46,.27,t/D); i+=1
+    saw=sum(2*((f*x+.13*k)%1)-1 for k,f in enumerate((110,116.5,164.8,174.6))); saw=lpf(saw,70)*(.55+.45*np.sin(2*np.pi*11*x))
+    return (o*.75+saw*.030*(.35+.65*x/D))*np.clip(x/.6,0,1)*np.clip((D-x)/.12,0,1)
+lp_=lambda a,b,k:a+(b-a)*k
+def whisper():  # түсініксіз сыбыр
+    x=X(2.6); n=rng.standard_normal(len(x)); b=lpf(n,9)-lpf(n,40); syl=np.clip(np.sin(2*np.pi*4.3*x)+.6*np.sin(2*np.pi*6.9*x+1),0,1.4)
+    y=b*syl*np.sin(np.pi*x/2.6); d=int(.13*SR); y[d:]+=.45*y[:-d]; return y*.42
+def screech():  # көлеңке көрінгенде
+    x=X(1.7); f=lambda a,b:np.sin(2*np.pi*np.cumsum(a+(b-a)*(x/1.7)**.4+7*np.sin(2*np.pi*13*x))/SR)
+    return (f(620,980)+f(655,1040)+.7*f(930,1390))*np.clip(x/.05,0,1)*np.exp(-x*1.5)*.075
+def musicbox():  # анасының суреті: бұзылған бесік жыры
+    o=np.zeros(int(4.6*SR))
+    for i,(t,f) in enumerate(((0,1318.5),(.55,1046.5),(1.1,1174.7),(1.75,987.8),(2.5,830.6))):
+        x=np.arange(int(2*SR))/SR; f*=1-.012*i; y=(np.sin(2*np.pi*f*x)+.35*np.sin(2*np.pi*f*2.76*x)*np.exp(-x*9))*np.exp(-x*2.6); a=int(t*SR); o[a:a+len(y)]+=y*.085
+    return o
+def swell():  # соңғы сөздің алдындағы суық ызың
+    x=X(3.4); return (np.sin(2*np.pi*1870*x)+np.sin(2*np.pi*1877*x)+.8*np.sin(2*np.pi*58*x)*6)*(x/3.4)**2*np.clip((3.4-x)/.03,0,1)*.022
+def sting():  # «Анам дейсің бе, Әсел?» біткен сәт: кері тартылған дем + жарық қоңырау
+    x=X(3.4); o=np.zeros(len(x)); k=int(.55*SR); u=np.arange(k)/k; o[:k]=(lpf(rng.standard_normal(k),12)*2.2+np.sin(2*np.pi*220*u*.55))*u**3*.3
+    q=x[:-k]; b=sum(a*np.sin(2*np.pi*f*q)*np.exp(-q*d) for f,a,d in ((65.4,1.,1.1),(138.6,.7,1.3),(196,.45,1.6),(277.2,.4,1.9),(415.3,.3,2.4),(739.9,.2,3.2)))
+    o[k:]+=b*np.clip(q/.004,0,1)*.42; return o*np.clip((3.4-x)/.5,0,1)
+S={k:globals()[k] for k in "chase whisper screech musicbox swell sting car pant horn cup slam buzz ring knock step heart breath ding creak boom click".split()}
 cues=[]
 for sh,o in zip(plan["shots"],shots):
     for c in sh.get("sfx",[]):
-        for at in c["at"]:
+        le=[l["e"] for l in lines if shots[l["shot"]] is o]
+        for at in c.get("at",[]) + [le[-1]-o["s"]+q for q in c.get("after",[])]:
             add(f,o["s"]+at,S[c["type"]](),c.get("vol",1)); cues.append({"type":c["type"],"t":round(o["s"]+at,3)})
 wind=np.convolve(rng.standard_normal(N),np.ones(220)/220,"same")*(.6+.4*np.sin(2*np.pi*.11*np.arange(N)/SR))*.12
+if plan.get("duck"):  # сөз айтылғанда эффектілер бәсеңдейді
+    gd=np.ones(N,np.float32)
+    for l in lines: gd[max(0,int((l["s"]-.1)*SR)):int((l["e"]+.05)*SR)]=plan["duck"]
+    c=np.cumsum(np.r_[np.full(4800,gd[0]),gd,np.full(4801,gd[-1])]); f*=((c[9600:]-c[:-9600])/9600)[:N].astype(np.float32)
 mix=v+f+wind; mix=np.tanh(mix*1.25)*.92
 with wave.open(wd+"/mix.wav","wb") as w: w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((mix*32767).astype(np.int16).tobytes())
 json.dump({"dur":round(dur,3),"shots":shots,"lines":lines,"cues":cues},open(wd+"/tl.json","w"),ensure_ascii=False)
