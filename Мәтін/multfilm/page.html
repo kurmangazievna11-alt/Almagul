@@ -3,7 +3,8 @@
 const cv=document.getElementById('c'),W=1080,H=1920,PI=Math.PI;let TL,plan,g=cv.getContext('2d');
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ez=x=>{x=cl(x);return x*x*(3-2*x)},sg=(t,a,b)=>ez((t-a)/(b-a)),lp=(a,b,k)=>a+(b-a)*k,D=PI/180;
 const hash=n=>{let s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
-const SKIN='#d9a183',SKIN2='#b97f69',HAIR='#17131f',HAIR2='#2c2438',PJ='#c9cfe6',PJ2='#98a1c6',PJ3='#7a83ac';
+let SKIN='#d9a183',SKIN2='#b97f69',HAIR='#17131f',HAIR2='#2c2438',PJ='#c9cfe6',PJ2='#98a1c6',PJ3='#7a83ac';
+const PAL0=()=>[SKIN,SKIN2,HAIR,HAIR2,PJ,PJ2,PJ3];function pal(p,f){const o=PAL0();[SKIN,SKIN2,HAIR,HAIR2,PJ,PJ2,PJ3]=p;f();[SKIN,SKIN2,HAIR,HAIR2,PJ,PJ2,PJ3]=o}
 function rr(x,y,w,h,r,f){g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill()}}
 function el(x,y,a,b,f,rot=0){g.beginPath();g.ellipse(x,y,Math.abs(a),Math.abs(b),rot,0,7);g.fillStyle=f;g.fill()}
 function line(p,w,c){g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.lineWidth=w;g.strokeStyle=c;g.lineCap=g.lineJoin='round';g.stroke()}
@@ -52,11 +53,12 @@ function girl(x,y,s,dir,p={}){const t=p.t||0;g.save();g.translate(x,y);g.scale(s
  arm(-2,-192,a1[0],a1[1],PJ,SKIN,p.phone);g.restore();g.restore()}
 // ---------- Әсел, ірі план
 function bust(x,y,s,p){const t=p.t,sw=Math.sin(t*1.5)*6;g.save();g.translate(x+(p.dx||0),y);g.scale(s,s);
- path(`M-190,-40 C-225,-260 225,-260 190,-40 C205,120 ${230+sw},330 ${215+sw},520 L${-215+sw},520 C${-235+sw},330 -205,120 -190,-40Z`,lg(0,-220,0,520,[0,HAIR],[1,'#0c0912']));
+ if(!p.short)path(`M-190,-40 C-225,-260 225,-260 190,-40 C205,120 ${230+sw},330 ${215+sw},520 L${-215+sw},520 C${-235+sw},330 -205,120 -190,-40Z`,lg(0,-220,0,520,[0,HAIR],[1,'#0c0912']));
  path('M-62,130 L-66,260 L66,260 L62,130Z',SKIN2);
  const br=Math.sin(t*(p.fear?5:2.4))*4;
  path(`M-66,232 C-150,${262+br} -270,${275+br} -310,400 L-345,900 L345,900 L310,400 C270,${275+br} 150,${262+br} 66,232 C30,300 -30,300 -66,232Z`,lg(-330,0,330,0,[0,PJ3],[.5,PJ],[1,PJ2]));
  path('M-70,228 L-120,300 L-30,372 L0,300 L30,372 L120,300 L70,228 C40,290 -40,290 -70,228Z','#dfe3f4',PJ3,5);line([[0,310],[0,900]],4,PJ3);[430,540,650].forEach(q=>el(16,q,9,9,PJ3));
+ if(p.cloth)p.cloth();
  g.save();g.translate(0,p.nod||0);g.rotate(p.tilt||0);const h=p.turn||0;
  el(-152,20,24,40,SKIN2);el(152,20,24,40,SKIN2);
  const face='M-152,-40 C-158,-190 158,-190 152,-40 C152,70 110,196 0,206 C-110,196 -152,70 -152,-40Z';path(face,SKIN);
@@ -69,8 +71,9 @@ function bust(x,y,s,p){const t=p.t,sw=Math.sin(t*1.5)*6;g.save();g.translate(x+(
  path(`M${4+h},30 C${14+h},62 ${20+h},82 ${2+h},88`,null,SKIN2,6);
  const m=p.mouth||0;if(m>.07){el(h,136,lp(26,32,m),6+28*m,'#4e101c');g.save();g.beginPath();g.ellipse(h,136,lp(26,32,m),6+28*m,0,0,7);g.clip();rr(h-22,136-34*m-8,44,12,4,'#f3ecec');g.restore()}else if(p.gape)el(h,138,20,11+4*Math.sin(t*9),'#4e101c');else path(`M${-26+h},136 Q${h},${142-10*wd} ${26+h},136`,null,'#8d3f42',7);
  if(p.tear>0){el(-78+h,40+70*p.tear,6,10,'rgba(200,230,255,.8)')}
- path(`M-168,90 C-200,-120 -130,-222 0,-218 C130,-222 200,-120 168,90 C160,20 140,-50 ${96+h},-96 C50,-110 20,-140 ${0+h*.5},-168 C-20,-140 -50,-110 ${-96+h},-96 C-140,-50 -160,20 -168,90Z`,HAIR);
- path('M-120,-120 C-90,-170 -50,-190 -16,-192 M30,-190 C70,-184 100,-165 122,-125',null,HAIR2,9);
+ if(!p.short)path(`M-168,90 C-200,-120 -130,-222 0,-218 C130,-222 200,-120 168,90 C160,20 140,-50 ${96+h},-96 C50,-110 20,-140 ${0+h*.5},-168 C-20,-140 -50,-110 ${-96+h},-96 C-140,-50 -160,20 -168,90Z`,HAIR);
+ if(!p.short&&!p.over)path('M-120,-120 C-90,-170 -50,-190 -16,-192 M30,-190 C70,-184 100,-165 122,-125',null,HAIR2,9);
+ if(p.over)p.over(h);
  if(p.phone){g.save();g.translate(176,62);g.rotate(.13);rr(-30,-120,60,236,16,'#0a0a10');rr(-30,-112,10,220,4,'#9fd0ff');g.restore();
   path('M150,190 C130,130 150,60 176,40 L236,60 C250,120 240,180 226,220 L250,470 L150,470Z',SKIN);[52,84,116,148].forEach((q,i)=>{line([[226,q+8],[158+i*2,q]],27,SKIN);line([[214,q+20],[166,q+13]],3,SKIN2)});path('M138,300 L262,290 L320,620 L150,640Z',PJ)}
  g.restore();g.restore()}
@@ -191,7 +194,7 @@ son(u,t,d){g.fillStyle='#030207';g.fillRect(0,0,W,H);glow(540,820,800,`rgba(150,
  const a=sg(u,.5,1);g.globalAlpha=a;g.shadowColor='#f22';g.shadowBlur=45;txt('ЖАЛҒАСЫ',540,820,150,'#fff',900);txt('БАР…',540,970,150,'#ff4040',900);g.shadowBlur=0;const p=1+.03*Math.sin(t*6);g.save();g.translate(540,1170);g.scale(p,p);rr(-230,-60,460,120,60,'#ff4040');txt('Жазылыңыз',0,2,58,'#fff',900);g.restore();g.globalAlpha=1}
 };
 function subs(t){for(const l of TL.lines){if(!l.sub)continue;for(let i=0;i<l.chunks.length;i++){const c=l.chunks[i],n=l.chunks[i+1];if(t<c.s-.03||t>=(n?n.s-.03:l.e+.25))continue;
- const col={narr:'#ffffff',asel:'#ffd9a0',ana:'#ff6a62',mama:'#a9d4ff',tel:'#ffd9a0'}[l.who];let px=62;g.font=`800 ${px}px M`;const ws=c.w,sp=g.measureText(' ').width;let rows=[[]],w=0;for(const q of ws){const m=g.measureText(q.t).width;if(w&&w+sp+m>740){rows.push([]);w=0}rows[rows.length-1].push([q,m]);w+=(w?sp:0)+m}
+ const col={narr:'#ffffff',asel:'#ffd9a0',ana:'#ff6a62',mama:'#a9d4ff',tel:'#ffd9a0',apa:'#ffcf8a'}[l.who];let px=62;g.font=`800 ${px}px M`;const ws=c.w,sp=g.measureText(' ').width;let rows=[[]],w=0;for(const q of ws){const m=g.measureText(q.t).width;if(w&&w+sp+m>740){rows.push([]);w=0}rows[rows.length-1].push([q,m]);w+=(w?sp:0)+m}
  rows.forEach((r,ri)=>{let x=540-(r.reduce((a,b)=>a+b[1],0)+sp*(r.length-1))/2;const y=1400+(ri-(rows.length-1)/2)*76;for(const[q,m]of r){g.globalAlpha=t>=q.s-.05?1:.5;g.textAlign='left';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=14;g.strokeStyle='rgba(0,0,0,.85)';g.font=`800 ${px}px M`;g.strokeText(q.t,x,y);g.fillStyle=col;g.fillText(q.t,x,y);x+=m+sp}});g.globalAlpha=1;return}}}
 let grain;function draw(t){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.filter='none';g.fillStyle='#000';g.fillRect(0,0,W,H);
  const s=TL.shots.find(s=>t<s.e)||TL.shots[TL.shots.length-1],u=t-s.s,d=s.e-s.s;g.save();SH[s.id](u,t,d);g.restore();
@@ -202,3 +205,4 @@ window.init=async tl=>{TL=tl;await Promise.all([600,700,800,900].map(w=>document
 window.shot=(t,q=.93)=>{draw(t);return cv.toDataURL('image/jpeg',q).slice(23)};
 </script>
 <script src="bolim2.js"></script>
+<script src="bolim3.js"></script>

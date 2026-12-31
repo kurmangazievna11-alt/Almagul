@@ -69,7 +69,15 @@ def slam():
     x=X(.6); return (np.sin(2*np.pi*70*x)*np.exp(-x*12)+.35*smooth(len(x),14)*np.exp(-x*28))*.75
 def buzz():
     x=X(.7); return np.sign(np.sin(2*np.pi*150*x))*(np.sin(2*np.pi*2.8*x)>0)*.05
-S={k:globals()[k] for k in "slam buzz ring knock step heart breath ding creak boom click".split()}
+def car():
+    x=X(2.6); e=np.exp(-((x-1.3)/.5)**2); return (np.convolve(rng.standard_normal(len(x)),np.ones(40)/40,"same")*6.3*.16+.1*np.sin(2*np.pi*np.cumsum(95-22*np.tanh((x-1.3)*3))/SR))*e
+def pant():
+    x=X(.45); return smooth(len(x),9)*np.sin(np.pi*x/.45)**2*.05
+def horn():
+    x=X(.5); return (np.sin(2*np.pi*415*x)+np.sin(2*np.pi*523*x))*np.clip(x/.03,0,1)*np.clip((.5-x)/.08,0,1)*.05
+def cup():
+    x=X(.4); return (np.sin(2*np.pi*2300*x)+.6*np.sin(2*np.pi*3710*x))*np.exp(-x*22)*.12
+S={k:globals()[k] for k in "car pant horn cup slam buzz ring knock step heart breath ding creak boom click".split()}
 cues=[]
 for sh,o in zip(plan["shots"],shots):
     for c in sh.get("sfx",[]):
